@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eNCORe — New Client Onboarding Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101826; --paper:#F5F6F4; --card:#FFFFFF; --line:#DFE3E6; --line-soft:#EBEDEF;
+    --text:#1A2332; --slate:#5B6572; --muted:#8A93A0;
+    --brand:#1F5C6E; --brand-dark:#164452; --brand-soft:#E6EFF0;
+    --green:#1F8A5F; --green-dark:#166944; --green-soft:#E5F4EC;
+    --amber:#B8790A; --amber-dark:#8A5A00; --amber-soft:#FBF0DA;
+    --red:#C0392B; --red-dark:#962A1F; --red-soft:#FBE9E7;
+    --na:#9AA1AB; --na-soft:#EEF0F2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--paper); color:var(--text); font-family:'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; }
+  .serif{font-family:'Source Serif 4', Georgia, serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:var(--brand);}
+  .hidden{ display:none !important; }
+
+  .wm{ font-family:'Source Serif 4', serif; font-weight:700; letter-spacing:.01em; }
+  .wm-e{ color:#9FB3BC; }
+  .wm-ncor{ color:#fff; }
+  .wm-light .wm-e{ color:var(--brand); } .wm-light .wm-ncor{ color:var(--ink); }
+
+  /* ---------- Login ---------- */
+  #login-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg, var(--ink) 0%, #16293a 55%, var(--brand-dark) 100%); padding:24px; }
+  .login-card{ background:#fff; border-radius:14px; padding:40px 36px; width:100%; max-width:380px; box-shadow:0 20px 60px rgba(8,14,24,.35); }
+  .login-wm{ font-size:42px; margin-bottom:6px; text-align:center; }
+  .login-tagline{ font-size:12.5px; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; margin-bottom:26px; text-align:center; }
+  .login-field{ margin-bottom:16px; }
+  .login-field label{ display:block; font-size:12.5px; font-weight:500; color:var(--slate); margin-bottom:5px; }
+  .login-field input{ width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:14px; }
+  .login-field input:focus{ outline:2px solid var(--brand); outline-offset:1px; border-color:var(--brand); }
+  .login-hint{ font-size:11.5px; color:var(--muted); margin-top:5px; }
+  .login-error{ background:var(--red-soft); color:var(--red-dark); font-size:13px; padding:10px 12px; border-radius:8px; margin-bottom:16px; display:none; }
+  .login-error.show{ display:block; }
+  .login-btn{ width:100%; padding:11px; border:none; border-radius:8px; background:var(--brand); color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .login-btn:hover{ background:var(--brand-dark); }
+  .login-btn:disabled{ background:var(--na); cursor:default; }
+  .config-warning{ background:var(--amber-soft); color:var(--amber-dark); font-size:12px; padding:10px 12px; border-radius:8px; margin-bottom:16px; line-height:1.5; }
+
+  /* ---------- App shell ---------- */
+  .topbar{ position:sticky; top:0; z-index:40; background:var(--ink); color:#EDEFF2; padding:16px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; border-bottom:1px solid #000; }
+  .brand-block{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .brand-block .wm{ font-size:22px; }
+  .brand-block .tagline{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#9FB3BC; }
+  .tabs{ display:flex; gap:6px; background:#0B121D; padding:4px; border-radius:10px; }
+  .tab-btn{ appearance:none; border:none; background:transparent; color:#AEB8C4; font-family:inherit; font-size:13.5px; font-weight:500; padding:8px 14px; border-radius:7px; cursor:pointer; }
+  .tab-btn:hover{ color:#fff; } .tab-btn.active{ background:var(--brand); color:#fff; }
+  .who{ display:flex; align-items:center; gap:12px; font-size:12.5px; color:#C7CFD6; }
+  .who .role-badge{ background:#0B121D; padding:3px 9px; border-radius:999px; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:#9FB3BC; }
+  .who .role-badge.admin{ background:var(--brand); color:#fff; }
+  .logout-btn{ background:transparent; border:1px solid #2C3B4D; color:#C7CFD6; font-family:inherit; font-size:12px; padding:6px 11px; border-radius:7px; cursor:pointer; }
+  .logout-btn:hover{ border-color:#4A5C70; color:#fff; }
+
+  main{ max-width:1120px; margin:0 auto; padding:28px 24px 90px; }
+  .view{ display:none; } .view.active{ display:block; animation:fadein .2s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .strip{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .strip .lede{ font-size:14px; color:var(--slate); max-width:660px; line-height:1.5; } .strip .lede b{ color:var(--text); }
+
+  .btn{ appearance:none; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:500; border-radius:8px; padding:9px 16px; border:1px solid var(--line); background:#fff; color:var(--text); }
+  .btn:hover{ border-color:var(--slate); }
+  .btn-primary{ background:var(--brand); border-color:var(--brand); color:#fff; } .btn-primary:hover{ background:var(--brand-dark); border-color:var(--brand-dark); }
+  .btn-danger-text{ background:transparent; border:none; color:var(--muted); font-size:12.5px; cursor:pointer; padding:4px 6px; } .btn-danger-text:hover{ color:var(--red); }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .search-box{ width:100%; max-width:280px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:13.5px; background:#fff; }
+
+  /* client cards (manage) */
+  .card-list{ display:flex; flex-direction:column; gap:14px; }
+  details.client-card{ position:relative; background:var(--card); border:1px solid var(--line); border-radius:10px; padding-left:22px; overflow:hidden; box-shadow:0 1px 2px rgba(16,24,38,.04); }
+  details.client-card::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--flag-color, var(--na)); }
+  details.client-card > summary{ list-style:none; cursor:pointer; padding:16px 18px 16px 6px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  details.client-card > summary::-webkit-details-marker{ display:none; }
+  .sum-main{ flex:1 1 260px; min-width:220px; }
+  .sum-name{ font-family:'Source Serif 4', serif; font-size:18px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pill{ display:inline-block; font-size:11px; font-weight:500; padding:3px 9px; border-radius:999px; background:var(--brand-soft); color:var(--brand-dark); white-space:nowrap; }
+  .sum-meta{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .flag-badge{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; white-space:nowrap; }
+  .flag-badge .dot{ width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .flag-green{ background:var(--green-soft); color:var(--green-dark); } .flag-amber{ background:var(--amber-soft); color:var(--amber-dark); } .flag-red{ background:var(--red-soft); color:var(--red-dark); }
+  .completion-wrap{ width:130px; flex:0 0 auto; }
+  .completion-label{ font-size:11px; color:var(--muted); margin-bottom:4px; display:flex; justify-content:space-between; }
+  .completion-track{ height:6px; background:var(--line-soft); border-radius:99px; overflow:hidden; }
+  .completion-fill{ height:100%; background:var(--brand); border-radius:99px; }
+  .chev{ color:var(--muted); font-size:18px; transition:transform .15s; flex:0 0 auto; } details[open] .chev{ transform:rotate(90deg); }
+
+  .card-body{ padding:0 20px 22px 6px; border-top:1px solid var(--line-soft); }
+  .section{ margin-top:18px; } .section h4{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .section .lock-note{ font-size:10.5px; color:var(--na); text-transform:none; letter-spacing:0; font-weight:400; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
+  .field label{ display:block; font-size:12px; color:var(--slate); margin-bottom:4px; font-weight:500; }
+  .field input, .field select, .field textarea{ width:100%; font-family:inherit; font-size:13.5px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--text); }
+  .field textarea{ resize:vertical; min-height:56px; }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:2px solid var(--brand); outline-offset:1px; border-color:var(--brand); }
+  .field input:disabled, .field select:disabled, .field textarea:disabled{ background:var(--line-soft); color:var(--muted); cursor:not-allowed; }
+  .field.wide{ grid-column:1/-1; }
+  .status-select.st-pending{ color:var(--slate); } .status-select.st-inprogress{ color:var(--amber-dark); } .status-select.st-ready{ color:var(--green-dark); } .status-select.st-na{ color:var(--na); }
+  .card-footer{ display:flex; justify-content:flex-end; margin-top:16px; }
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--muted); border:1px dashed var(--line); border-radius:12px; background:#fff; }
+  .empty-state h3{ color:var(--text); font-family:'Source Serif 4',serif; font-weight:600; margin-bottom:6px; }
+
+  /* report */
+  .report-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
+  .report-head h2{ font-family:'Source Serif 4', serif; font-size:26px; margin:0 0 4px; }
+  .report-head .sub{ font-size:13px; color:var(--slate); }
+  .stamp{ width:118px; height:118px; border:2px dashed var(--brand); border-radius:50%; display:flex; align-items:center; justify-content:center; text-align:center; transform:rotate(-9deg); color:var(--brand-dark); font-weight:600; font-size:11px; letter-spacing:.05em; line-height:1.5; padding:6px; flex:0 0 auto; text-transform:uppercase; }
+  .draft-note{ border:1px solid var(--line); background:#fff; border-radius:10px; padding:14px 16px; font-size:13px; color:var(--slate); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .report-block{ background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+  .report-block .rb-head{ padding:16px 18px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; border-left:7px solid var(--flag-color, var(--na)); }
+  .report-block .rb-name{ font-family:'Source Serif 4', serif; font-size:18px; font-weight:600; }
+  .report-block .rb-body{ padding:0 18px 18px; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:16px 24px; }
+  .kv{ margin:0; } .kv dt{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:3px; } .kv dd{ margin:0; font-size:13.5px; color:var(--text); line-height:1.45; }
+  .status-chip{ display:inline-block; font-size:11.5px; font-weight:500; padding:2px 8px; border-radius:6px; margin-right:4px; }
+  .st-pending.chip{ background:var(--na-soft); color:var(--slate); } .st-inprogress.chip{ background:var(--amber-soft); color:var(--amber-dark); } .st-ready.chip{ background:var(--green-soft); color:var(--green-dark); } .st-na.chip{ background:var(--na-soft); color:var(--na); }
+
+  /* history table */
+  .hist-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  table.hist-table{ border-collapse:collapse; font-size:12.5px; min-width:100%; }
+  table.hist-table th, table.hist-table td{ padding:8px 12px; border-bottom:1px solid var(--line-soft); white-space:nowrap; text-align:left; }
+  table.hist-table thead th{ background:var(--ink); color:#EDEFF2; position:sticky; top:0; z-index:2; font-weight:500; }
+  table.hist-table td.sticky-col, table.hist-table th.sticky-col{ position:sticky; background:#fff; z-index:1; }
+  table.hist-table thead th.sticky-col{ background:var(--ink); z-index:3; }
+  table.hist-table td.col-client{ left:0; min-width:150px; font-weight:600; } table.hist-table th.col-client{ left:0; }
+  table.hist-table td.col-field{ left:150px; min-width:170px; color:var(--slate); } table.hist-table th.col-field{ left:150px; }
+  table.hist-table tbody tr:nth-child(4n+1), table.hist-table tbody tr:nth-child(4n+2){ background:#FBFBFA; }
+
+  /* admin */
+  .admin-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:900px){ .admin-grid{ grid-template-columns:1fr; } }
+  .user-table{ width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .user-table th, .user-table td{ padding:10px 12px; border-bottom:1px solid var(--line-soft); font-size:13px; text-align:left; vertical-align:top; }
+  .user-table th{ background:var(--line-soft); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .user-table tr:last-child td{ border-bottom:none; }
+  .access-tags{ display:flex; flex-wrap:wrap; gap:4px; }
+  .access-tag{ font-size:10.5px; background:var(--brand-soft); color:var(--brand-dark); padding:2px 7px; border-radius:6px; }
+  .admin-form{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
+  .admin-form h3{ font-family:'Source Serif 4', serif; font-size:16px; margin:0 0 14px; }
+  .admin-form .field{ margin-bottom:12px; }
+  .checkbox-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .checkbox-grid label{ display:flex; align-items:center; gap:7px; font-size:13px; font-weight:400; color:var(--text); }
+  .row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .row-actions button{ font-size:11.5px; padding:4px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .row-actions button:hover{ border-color:var(--slate); }
+  .row-actions button.danger:hover{ border-color:var(--red); color:var(--red-dark); }
+
+  #toast{ position:fixed; bottom:22px; right:22px; background:var(--ink); color:#fff; font-size:13px; padding:10px 16px; border-radius:8px; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s, transform .2s; z-index:100; }
+  #toast.show{ opacity:1; transform:none; } #toast.err{ background:var(--red-dark); }
+
+  @media (max-width: 640px){
+    .topbar{ padding:14px 16px; } main{ padding:20px 14px 70px; }
+    .grid, .report-block .rb-body{ grid-template-columns:1fr; }
+    .completion-wrap{ width:100%; order:5; } .stamp{ display:none; }
+    .admin-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-wm wm wm-light"><span class="wm-e">e</span><span class="wm-ncor">NCOR</span><span class="wm-e">e</span></div>
+    <div class="login-tagline">New Client Onboarding Register</div>
+    <div id="config-warning" class="config-warning hidden">
+      This app isn't connected to a backend yet. Open the HTML file, find <span class="mono">SCRIPT_URL</span> near the top of the script, and paste in your deployed Apps Script Web App URL.
+    </div>
+    <div id="login-error" class="login-error"></div>
+    <form id="login-form">
+      <div class="login-field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@validusfintech.com" autocomplete="username" required />
+        <div class="login-hint">Must be a @validusfintech.com address.</div>
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="login-btn" id="login-submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app-shell" class="hidden">
+  <div class="topbar">
+    <div class="brand-block">
+      <div class="wm"><span class="wm-e">e</span><span class="wm-ncor">NCOR</span><span class="wm-e">e</span></div>
+      <div class="tagline">New Client Onboarding Register</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="manage">Manage</button>
+      <button class="tab-btn admin-only hidden" data-tab="report">Weekly Report</button>
+      <button class="tab-btn admin-only hidden" data-tab="history">History</button>
+      <button class="tab-btn admin-only hidden" data-tab="admin">Admin</button>
+    </div>
+    <div class="who">
+      <span id="who-name"></span>
+      <span class="role-badge" id="who-role"></span>
+      <button class="logout-btn" id="btn-logout">Sign out</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- MANAGE -->
+    <section id="view-manage" class="view active">
+      <div class="strip">
+        <div class="lede"><b>Every client here is new business, mid-onboarding.</b> Update the sections you own any time — changes save automatically. <span id="access-summary"></span></div>
+        <div class="btn-row">
+          <input type="text" id="search" class="search-box" placeholder="Search clients…" />
+          <button class="btn btn-primary admin-only hidden" id="btn-add-client">+ Add client</button>
+        </div>
+      </div>
+      <div id="card-list" class="card-list"></div>
+      <div id="manage-empty" class="empty-state hidden"><h3>No clients yet</h3><div>Add the first new-client mandate to start tracking it.</div></div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="view-report" class="view">
+      <div class="report-head">
+        <div><h2 id="report-title" class="serif">Weekly Report</h2><div class="sub" id="report-sub"></div></div>
+        <div class="stamp hidden" id="report-stamp"></div>
+      </div>
+      <div class="draft-note">
+        <span id="draft-note-text">Live, current state.</span>
+        <div class="btn-row">
+          <button class="btn" id="btn-copy-report">Copy as text</button>
+          <button class="btn btn-primary" id="btn-publish">Capture snapshot for today</button>
+        </div>
+      </div>
+      <div id="report-list"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="strip"><div class="lede"><b>Historical record.</b> One column per date a snapshot was captured — first capture is the earliest column. Scroll right for later dates.</div></div>
+      <div id="history-wrap"></div>
+      <div id="history-empty" class="empty-state hidden"><h3>No history yet</h3><div>Capture a snapshot from the Weekly Report tab to start the record.</div></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view">
+      <div class="strip"><div class="lede"><b>Users &amp; access.</b> Create accounts, set field-level edit access, or remove someone's access.</div></div>
+      <div class="admin-grid">
+        <div>
+          <table class="user-table" id="user-table">
+            <thead><tr><th>User</th><th>Role</th><th>Field access</th><th>Status</th><th></th></tr></thead>
+            <tbody id="user-table-body"></tbody>
+          </table>
+        </div>
+        <div class="admin-form">
+          <h3>Add user</h3>
+          <form id="add-user-form">
+            <div class="field"><label>Email</label><input type="email" id="nu-email" placeholder="name@validusfintech.com" required /></div>
+            <div class="field"><label>Name</label><input type="text" id="nu-name" required /></div>
+            <div class="field"><label>Role</label>
+              <select id="nu-role"><option value="user">User</option><option value="admin">Admin</option></select>
+            </div>
+            <div class="field"><label>Initial password</label><input type="text" id="nu-password" required /></div>
+            <div class="field">
+              <label>Field access (sections they can edit)</label>
+              <div class="checkbox-grid" id="nu-access"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add user</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ====================== CONFIG ======================
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3TYoGSc2NrYv9YnrGY3sZFfTBwaE_xUC82aPtkB52FVK1EtP2wbsZzBc4ZXyEuwyWWQ/exec';
+  var REQUIRED_DOMAIN = '@validusfintech.com';
+
+  // ====================== SHARED CONSTANTS (mirror backend) ======================
+  var SECTIONS = ['overview','investors','docs','infra','engagement','notes'];
+  var SECTION_LABELS = { overview:'Overview', investors:'Investor onboarding', docs:'Documents', infra:'Regulatory & infrastructure', engagement:'Client engagement', notes:'Notes & next steps' };
+  var FIELD_TO_SECTION = {
+    name:'overview', schemeType:'overview', owner:'overview', startDate:'overview', targetGoLive:'overview', flagStatus:'overview', flagNote:'overview',
+    investorMode:'investors', investorsOnboarded:'investors', investorsTarget:'investors',
+    docsPpm:'docs', docsCa:'docs', docsAppForm:'docs', docsSoa:'docs',
+    isinStatus:'infra', isinCode:'infra', cdsl:'infra', nsdl:'infra', custodian:'infra', bankMapping:'infra', feeSetup:'infra', leegality:'infra', leegalityNote:'infra', stampDuty:'infra', stampDutyNote:'infra',
+    updateCadence:'engagement', lastUpdateSent:'engagement', handholding:'engagement', schemeNuances:'engagement',
+    openIssues:'notes', nextMilestone:'notes', nextMilestoneOwner:'notes', strategicNotes:'notes'
+  };
+  var STATUS_META = { pending:{label:'Pending',cls:'st-pending'}, inprogress:{label:'In progress',cls:'st-inprogress'}, ready:{label:'Ready',cls:'st-ready'}, na:{label:'N/A',cls:'st-na'} };
+  var FLAG_META = { green:{label:'Green',sub:'On track',color:'var(--green)',css:'flag-green'}, amber:{label:'Amber',sub:'Some friction',color:'var(--amber)',css:'flag-amber'}, red:{label:'Red',sub:'At risk',color:'var(--red)',css:'flag-red'} };
+  var INVESTOR_MODE_LABEL = { with:'With investment', without:'Without investment', mixed:'Mixed' };
+  var STATUS_DEFAULT_FIELDS = ['docsPpm','docsCa','docsAppForm','docsSoa','isinStatus','cdsl','nsdl','custodian','bankMapping','feeSetup','leegality','stampDuty'];
+
+  // ====================== STATE ======================
+  var session = null; // { token, role, name, email, fieldAccess }
+  var appState = { clients: [] };
+  var historyData = null;
+  var usersData = null;
+  var pollTimer = null;
+
+  // ====================== UTIL ======================
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtDate(v){
+    if(!v) return '—';
+    var s = String(v); var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    var d = m ? new Date(m[1]+'T00:00:00') : new Date(v);
+    if(isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  function toDateInputValue(v){ if(!v) return ''; var m = String(v).match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; }
+  function getThisThursday(){ var d=new Date(); var day=d.getDay(); d.setDate(d.getDate()+(4-day)); return d; }
+
+  var toastTimer = null;
+  function showToast(msg, isErr){
+    var t = document.getElementById('toast'); t.textContent = msg; t.className = isErr ? 'show err' : 'show';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.className=''; }, 2400);
+  }
+
+  function canEdit(fieldKey){
+    if(!session) return false;
+    if(session.role === 'admin') return true;
+    var section = FIELD_TO_SECTION[fieldKey];
+    return section && session.fieldAccess.indexOf(section) > -1;
+  }
+
+  function completionPct(c){
+    var total=0, ready=0;
+    STATUS_DEFAULT_FIELDS.forEach(function(f){ var v=c[f]; if(v==='na') return; total++; if(v==='ready') ready++; });
+    return total ? Math.round((ready/total)*100) : 0;
+  }
+  function flagRank(c){ return c.flagStatus==='red'?0 : c.flagStatus==='amber'?1 : 2; }
+
+  // ====================== TRANSPORT: JSONP (reads) + hidden-iframe form POST (writes) ======================
+  var jsonpCounter = 0;
+  function jsonp(params){
+    return new Promise(function(resolve, reject){
+      if(!SCRIPT_URL || SCRIPT_URL.indexOf('PASTE_YOUR') === 0){ reject(new Error('not_configured')); return; }
+      var cbName = 'encore_cb_' + (jsonpCounter++) + '_' + Date.now();
+      var script = document.createElement('script');
+      var qs = Object.keys(params||{}).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(params[k]); }).join('&');
+      qs += (qs?'&':'') + 'callback=' + cbName;
+      var settled = false;
+      window[cbName] = function(data){ settled = true; resolve(data); cleanup(); };
+      function cleanup(){ delete window[cbName]; if(script.parentNode) script.parentNode.removeChild(script); }
+      script.onerror = function(){ if(!settled) reject(new Error('network_error')); cleanup(); };
+      script.src = SCRIPT_URL + (SCRIPT_URL.indexOf('?')>-1?'&':'?') + qs;
+      document.body.appendChild(script);
+      setTimeout(function(){ if(!settled){ reject(new Error('timeout')); cleanup(); } }, 15000);
+    });
+  }
+
+  var iframeCounter = 0;
+  function postViaIframe(params){
+    if(!SCRIPT_URL || SCRIPT_URL.indexOf('PASTE_YOUR') === 0){ showToast('Backend not configured — see login screen', true); return; }
+    var frameName = 'encore_frame_' + (iframeCounter++) + '_' + Date.now();
+    var iframe = document.createElement('iframe');
+    iframe.name = frameName; iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+    var form = document.createElement('form');
+    form.method = 'POST'; form.action = SCRIPT_URL; form.target = frameName;
+    Object.keys(params||{}).forEach(function(k){
+      var inp = document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value = params[k]==null?'':params[k];
+      form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    iframe.onload = function(){
+      setTimeout(function(){
+        if(form.parentNode) form.parentNode.removeChild(form);
+        if(iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }, 500);
+    };
+    form.submit();
+  }
+
+  // ====================== LOGIN ======================
+  function pollLogin(requestId, attempt){
+    return jsonp({ action:'checkLogin', requestId:requestId }).then(function(res){
+      if(res && res.pending){
+        if(attempt > 25) return { success:false, message:'Login timed out — try again.' };
+        return new Promise(function(resolve){ setTimeout(function(){ resolve(pollLogin(requestId, attempt+1)); }, 400); });
+      }
+      return res;
+    });
+  }
+
+  function doLogin(email, password){
+    var requestId = 'lr_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+    postViaIframe({ action:'login', email:email, password:password, requestId:requestId });
+    return pollLogin(requestId, 0);
+  }
+
+  function showLoginError(msg){
+    var el = document.getElementById('login-error'); el.textContent = msg; el.className = 'login-error show';
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('login-email').value.trim().toLowerCase();
+    var password = document.getElementById('login-password').value;
+    if(email.indexOf(REQUIRED_DOMAIN) === -1){ showLoginError('Use your @validusfintech.com email address.'); return; }
+    var btn = document.getElementById('login-submit');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    document.getElementById('login-error').className = 'login-error';
+    doLogin(email, password).then(function(res){
+      btn.disabled = false; btn.textContent = 'Sign in';
+      if(!res || !res.success){ showLoginError((res && res.message) || 'Sign-in failed.'); return; }
+      session = { token: res.sessionToken, role: res.role, name: res.name, email: res.email, fieldAccess: res.fieldAccess || [] };
+      enterApp();
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = 'Sign in';
+      if(err && err.message === 'not_configured'){ document.getElementById('config-warning').classList.remove('hidden'); }
+      showLoginError('Could not reach the server. Check your connection and try again.');
+    });
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', function(){
+    if(session) postViaIframe({ action:'logout', sessionToken: session.token });
+    clearInterval(pollTimer);
+    session = null; appState = { clients: [] }; historyData = null; usersData = null;
+    document.getElementById('app-shell').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-password').value = '';
+  });
+
+  function enterApp(){
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('who-name').textContent = session.name || session.email;
+    var roleBadge = document.getElementById('who-role');
+    roleBadge.textContent = session.role === 'admin' ? 'Admin' : 'Team member';
+    roleBadge.className = 'role-badge' + (session.role==='admin' ? ' admin' : '');
+    document.querySelectorAll('.admin-only').forEach(function(el){ el.classList.toggle('hidden', session.role !== 'admin'); });
+    document.getElementById('btn-add-client').classList.toggle('hidden', session.role !== 'admin');
+    var accessSummary = document.getElementById('access-summary');
+    if(session.role === 'admin'){ accessSummary.textContent = 'You have full edit access as an admin.'; }
+    else { accessSummary.textContent = session.fieldAccess.length ? ('Your edit access: ' + session.fieldAccess.map(function(s){return SECTION_LABELS[s]||s;}).join(', ') + '.') : 'You currently have no section access — ask an admin to grant some.'; }
+    loadData();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(loadData, 60000);
+  }
+
+  // ====================== DATA LOAD ======================
+  function loadData(){
+    return jsonp({ action:'getData', sessionToken: session.token }).then(function(res){
+      if(res && res.error){ handleApiError(res); return; }
+      appState.clients = res.clients || [];
+      renderManage();
+      if(document.getElementById('view-report').classList.contains('active')) renderReport();
+    }).catch(function(){ /* silent on background refresh */ });
+  }
+
+  function handleApiError(res){
+    if(res.error === 'session_expired'){
+      showToast('Session expired — please sign in again', true);
+      document.getElementById('btn-logout').click();
+    } else if(res.error === 'not_authorized' || res.error === 'not_authorized_field'){
+      showToast('You do not have access to that.', true);
+    } else {
+      showToast('Something went wrong loading data', true);
+    }
+  }
+
+  // ====================== MANAGE TAB ======================
+  function field(type,label,name,val,placeholder,wide){
+    var editable = canEdit(name);
+    var isTA = type==='text' && wide;
+    var lockTitle = editable ? '' : ' title="No edit access — ask an admin for the \''+esc(SECTION_LABELS[FIELD_TO_SECTION[name]]||'')+'\' section"';
+    var dis = editable ? '' : 'disabled';
+    var inputHtml = isTA
+      ? '<textarea data-field="'+name+'" placeholder="'+esc(placeholder||'')+'" '+dis+lockTitle+'>'+esc(val)+'</textarea>'
+      : '<input type="'+type+'" data-field="'+name+'" value="'+esc(val==null?'':(type==="date"?toDateInputValue(val):val))+'" placeholder="'+esc(placeholder||'')+'" '+(type==='number'?'min="0"':'')+' '+dis+lockTitle+' />';
+    return '<div class="field'+(wide?' wide':'')+'"><label>'+esc(label)+'</label>'+inputHtml+'</div>';
+  }
+  function selectField(label,name,val,options){
+    var editable = canEdit(name); var dis = editable ? '' : 'disabled';
+    var opts = options.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('');
+    return '<div class="field"><label>'+esc(label)+'</label><select data-field="'+name+'" '+dis+'>'+opts+'</select></div>';
+  }
+  function statusOptions(selected){ return ['pending','inprogress','ready','na'].map(function(k){ return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+STATUS_META[k].label+'</option>'; }).join(''); }
+  function statusField(label,name,val){
+    var editable = canEdit(name); var dis = editable ? '' : 'disabled';
+    var cls = STATUS_META[val] ? STATUS_META[val].cls : 'st-pending';
+    return '<div class="field"><label>'+esc(label)+'</label><select class="status-select '+cls+'" data-field="'+name+'" data-status-select="1" '+dis+'>'+statusOptions(val)+'</select></div>';
+  }
+
+  function renderCard(c){
+    var flag = FLAG_META[c.flagStatus] || FLAG_META.green;
+    var pct = completionPct(c);
+    return ''+
+    '<details class="client-card" data-client-id="'+esc(c.clientId)+'" style="--flag-color:'+flag.color+'">'+
+      '<summary>'+
+        '<div class="sum-main">'+
+          '<div class="sum-name"><span class="cd-name">'+esc(c.name||'New client')+'</span>'+(c.schemeType?'<span class="pill cd-scheme">'+esc(c.schemeType)+'</span>':'')+'</div>'+
+          '<div class="sum-meta">Owner: <span class="cd-owner">'+esc(c.owner||'—')+'</span> · Last client update: <span class="cd-lastupdate">'+fmtDate(c.lastUpdateSent)+'</span></div>'+
+        '</div>'+
+        '<span class="flag-badge '+flag.css+' cd-flagbadge"><span class="dot"></span>'+flag.label+' — '+flag.sub+'</span>'+
+        '<div class="completion-wrap"><div class="completion-label"><span>Progress</span><span class="cd-pct">'+pct+'%</span></div><div class="completion-track"><div class="completion-fill cd-fill" style="width:'+pct+'%"></div></div></div>'+
+        '<span class="chev">›</span>'+
+      '</summary>'+
+      '<div class="card-body">'+
+        '<div class="section"><h4>Overview</h4><div class="grid">'+
+          field('text','Client name','name',c.name)+
+          field('text','Scheme type','schemeType',c.schemeType,'e.g. Cat I / Cat II / Cat III AIF, MF NFO')+
+          field('text','Relationship owner','owner',c.owner)+
+          field('date','Onboarding start date','startDate',c.startDate)+
+          field('date','Target go-live / first close','targetGoLive',c.targetGoLive)+
+          selectField('Flag status (as the client would flag us)','flagStatus',c.flagStatus,[['green','Green — on track'],['amber','Amber — some friction'],['red','Red — at risk']])+
+          field('text','Why this flag (from the client\u2019s side)','flagNote',c.flagNote,'',true)+
+        '</div></div>'+
+        '<div class="section"><h4>Investor onboarding</h4><div class="grid">'+
+          selectField('Being done','investorMode',c.investorMode,[['with','With investment'],['without','Without investment'],['mixed','Mixed']])+
+          field('number','Investors onboarded','investorsOnboarded',c.investorsOnboarded)+
+          field('number','Target investors (optional)','investorsTarget',c.investorsTarget)+
+        '</div></div>'+
+        '<div class="section"><h4>Documents</h4><div class="grid">'+
+          statusField('PPM','docsPpm',c.docsPpm)+ statusField('Contribution Agreement','docsCa',c.docsCa)+
+          statusField('Application form','docsAppForm',c.docsAppForm)+ statusField('SoA format','docsSoa',c.docsSoa)+
+        '</div></div>'+
+        '<div class="section"><h4>Regulatory &amp; infrastructure</h4><div class="grid">'+
+          statusField('ISIN creation','isinStatus',c.isinStatus)+ field('text','ISIN code (once issued)','isinCode',c.isinCode)+
+          statusField('CDSL onboarding','cdsl',c.cdsl)+ statusField('NSDL onboarding','nsdl',c.nsdl)+
+          statusField('Custodian tie-up','custodian',c.custodian)+ statusField('Bank account mapping','bankMapping',c.bankMapping)+
+          statusField('Fee / billing setup','feeSetup',c.feeSetup)+ statusField('Leegality workflow','leegality',c.leegality)+
+          statusField('Stamp paper / duty','stampDuty',c.stampDuty)+ field('text','Stamp duty notes','stampDutyNote',c.stampDutyNote,'state, amount, mode')+
+        '</div></div>'+
+        '<div class="section"><h4>Client engagement</h4><div class="grid">'+
+          field('text','Update cadence','updateCadence',c.updateCadence,'e.g. daily WhatsApp + weekly call')+
+          field('date','Last update sent','lastUpdateSent',c.lastUpdateSent)+
+          field('text','Handholding — what &amp; how','handholding',c.handholding,'',true)+
+          field('text','Scheme-specific nuances','schemeNuances',c.schemeNuances,'one per line',true)+
+        '</div></div>'+
+        '<div class="section"><h4>Notes &amp; next steps</h4><div class="grid">'+
+          field('text','Open issues / escalations','openIssues',c.openIssues,'',true)+
+          field('text','Next milestone','nextMilestone',c.nextMilestone)+ field('text','Milestone owner','nextMilestoneOwner',c.nextMilestoneOwner)+
+          field('text','Strategic notes','strategicNotes',c.strategicNotes,'',true)+
+        '</div></div>'+
+        (session.role==='admin' ? '<div class="card-footer"><button class="btn-danger-text" data-action="delete-client">Remove this client</button></div>' : '')+
+      '</div>'+
+    '</details>';
+  }
+
+  function renderManage(){
+    var filter = (document.getElementById('search').value||'').toLowerCase().trim();
+    var list = document.getElementById('card-list');
+    var clients = appState.clients.filter(function(c){ if(!filter) return true; return (c.name||'').toLowerCase().indexOf(filter)>-1 || (c.schemeType||'').toLowerCase().indexOf(filter)>-1; });
+    document.getElementById('manage-empty').classList.toggle('hidden', appState.clients.length>0);
+    list.innerHTML = clients.map(renderCard).join('');
+  }
+
+  function updateCardChrome(id){
+    var card = document.querySelector('details.client-card[data-client-id="'+CSS.escape(id)+'"]');
+    if(!card) return;
+    var c = appState.clients.find(function(x){ return x.clientId === id; });
+    if(!c) return;
+    var flag = FLAG_META[c.flagStatus] || FLAG_META.green;
+    card.style.setProperty('--flag-color', flag.color);
+    card.querySelector('.cd-name').textContent = c.name || 'New client';
+    var schemeEl = card.querySelector('.cd-scheme');
+    if(c.schemeType){ if(!schemeEl){ schemeEl=document.createElement('span'); schemeEl.className='pill cd-scheme'; card.querySelector('.sum-name').appendChild(schemeEl); } schemeEl.textContent = c.schemeType; }
+    else if(schemeEl){ schemeEl.remove(); }
+    card.querySelector('.cd-owner').textContent = c.owner || '—';
+    card.querySelector('.cd-lastupdate').textContent = fmtDate(c.lastUpdateSent);
+    var badge = card.querySelector('.cd-flagbadge'); badge.className = 'flag-badge '+flag.css+' cd-flagbadge'; badge.innerHTML = '<span class="dot"></span>'+flag.label+' — '+flag.sub;
+    var pct = completionPct(c);
+    card.querySelector('.cd-pct').textContent = pct+'%'; card.querySelector('.cd-fill').style.width = pct+'%';
+  }
+
+  function onManageChange(e){
+    var el = e.target; var fieldKey = el.dataset.field;
+    if(!fieldKey || el.disabled) return;
+    var cardEl = el.closest('[data-client-id]'); if(!cardEl) return;
+    var id = cardEl.dataset.clientId;
+    var c = appState.clients.find(function(x){ return x.clientId === id; }); if(!c) return;
+    var val = el.value;
+    if(el.type === 'number'){ val = val===''?'':Number(val); }
+    c[fieldKey] = val;
+    if(el.dataset.statusSelect){ var meta = STATUS_META[val]||STATUS_META.pending; el.className = 'status-select '+meta.cls; }
+    postViaIframe({ action:'updateField', sessionToken: session.token, clientId:id, fieldKey:fieldKey, value: val });
+    showToast('Saved');
+    updateCardChrome(id);
+  }
+
+  function addClient(){
+    var name = prompt('New client name:', 'New client'); if(name === null) return;
+    postViaIframe({ action:'addClient', sessionToken: session.token, name: name });
+    showToast('Adding client…');
+    setTimeout(loadData, 900);
+  }
+  function deleteClient(id, name){
+    if(!confirm('Remove "'+(name||'this client')+'" from the register? This cannot be undone.')) return;
+    postViaIframe({ action:'deleteClient', sessionToken: session.token, clientId:id });
+    appState.clients = appState.clients.filter(function(c){ return c.clientId !== id; });
+    renderManage();
+    showToast('Removed');
+  }
+
+  document.getElementById('card-list').addEventListener('change', onManageChange);
+  document.getElementById('card-list').addEventListener('click', function(e){
+    if(e.target && e.target.dataset.action === 'delete-client'){
+      e.preventDefault();
+      var cardEl = e.target.closest('[data-client-id]');
+      if(cardEl){ var c = appState.clients.find(function(x){return x.clientId===cardEl.dataset.clientId;}); deleteClient(cardEl.dataset.clientId, c && c.name); }
+    }
+  });
+  document.getElementById('btn-add-client').addEventListener('click', addClient);
+  document.getElementById('search').addEventListener('input', renderManage);
+
+  // ====================== REPORT TAB ======================
+  function kv(label,val){ return '<dl class="kv"><dt>'+esc(label)+'</dt><dd>'+esc(val||'—').replace(/\n/g,'<br>')+'</dd></dl>'; }
+  function kvHtml(label,html){ return '<dl class="kv"><dt>'+esc(label)+'</dt><dd>'+html+'</dd></dl>'; }
+  function chip(label, statusKey){ var meta = STATUS_META[statusKey]||STATUS_META.pending; return '<span class="status-chip '+meta.cls+' chip">'+label+': '+meta.label+'</span>'; }
+
+  function renderReportBlock(c){
+    var flag = FLAG_META[c.flagStatus] || FLAG_META.green;
+    return ''+
+    '<div class="report-block" style="--flag-color:'+flag.color+'">'+
+      '<div class="rb-head"><div><div class="rb-name">'+esc(c.name||'—')+(c.schemeType?' <span class="pill">'+esc(c.schemeType)+'</span>':'')+'</div>'+
+      '<div class="sum-meta">Owner: '+esc(c.owner||'—')+' · Progress: '+completionPct(c)+'%</div></div>'+
+      '<span class="flag-badge '+flag.css+'"><span class="dot"></span>'+flag.label+' — '+flag.sub+' <span style="font-weight:400">(client-flagged)</span></span></div>'+
+      '<div class="rb-body">'+
+        kv('Why this flag', c.flagNote)+
+        kv('Investor onboarding', (INVESTOR_MODE_LABEL[c.investorMode]||'—')+' · '+(c.investorsOnboarded||0)+(c.investorsTarget?' of '+c.investorsTarget+' target':' onboarded'))+
+        kvHtml('Documents', chip('PPM',c.docsPpm)+chip('CA',c.docsCa)+chip('App form',c.docsAppForm)+chip('SoA',c.docsSoa))+
+        kvHtml('ISIN', chip('Status',c.isinStatus)+(c.isinCode?' <span class="mono">'+esc(c.isinCode)+'</span>':''))+
+        kvHtml('Depositories', chip('CDSL',c.cdsl)+chip('NSDL',c.nsdl))+
+        kvHtml('Other infra', chip('Custodian',c.custodian)+chip('Bank mapping',c.bankMapping)+chip('Fee setup',c.feeSetup))+
+        kvHtml('Leegality / Stamp duty', chip('Leegality',c.leegality)+chip('Stamp duty',c.stampDuty)+(c.stampDutyNote?' — '+esc(c.stampDutyNote):''))+
+        kv('Client updates', (c.updateCadence||'—')+(c.lastUpdateSent?' · last sent '+fmtDate(c.lastUpdateSent):''))+
+        kv('Handholding', c.handholding)+ kv('Scheme nuances', c.schemeNuances)+ kv('Open issues', c.openIssues)+
+        kv('Next milestone', (c.nextMilestone||'—')+(c.nextMilestoneOwner?' — owner: '+c.nextMilestoneOwner:''))+
+        kv('Strategic notes', c.strategicNotes)+
+      '</div></div>';
+  }
+
+  function renderReport(){
+    var thu = getThisThursday();
+    document.getElementById('report-title').textContent = 'New Clients — Weekly Onboarding Report';
+    document.getElementById('report-sub').textContent = 'Week of Thu, '+thu.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' · '+appState.clients.length+' client'+(appState.clients.length===1?'':'s')+' tracked';
+    document.getElementById('draft-note-text').textContent = 'Live, current state — capture a snapshot to add it to History.';
+    document.getElementById('report-stamp').classList.add('hidden');
+    var sorted = appState.clients.slice().sort(function(a,b){ return flagRank(a)-flagRank(b); });
+    document.getElementById('report-list').innerHTML = sorted.length ? sorted.map(renderReportBlock).join('') : '<div class="empty-state"><h3>No clients tracked yet</h3><div>Add a client from the Manage tab to see it here.</div></div>';
+  }
+
+  function reportAsText(){
+    var thu = getThisThursday(); var lines = [];
+    lines.push('NEW CLIENTS — WEEKLY ONBOARDING REPORT');
+    lines.push('Week of Thu, '+thu.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})); lines.push('');
+    appState.clients.slice().sort(function(a,b){return flagRank(a)-flagRank(b);}).forEach(function(c){
+      var flag = FLAG_META[c.flagStatus]||FLAG_META.green;
+      lines.push('— '+(c.name||'—')+(c.schemeType?' ('+c.schemeType+')':''));
+      lines.push('  Flag: '+flag.label+' — '+flag.sub+(c.flagNote?' — '+c.flagNote:''));
+      lines.push('  Owner: '+(c.owner||'—')+' | Progress: '+completionPct(c)+'%');
+      lines.push('  Investors: '+(INVESTOR_MODE_LABEL[c.investorMode]||'—')+', '+(c.investorsOnboarded||0)+' onboarded'+(c.investorsTarget?' of '+c.investorsTarget:''));
+      lines.push('  Docs — PPM: '+STATUS_META[c.docsPpm].label+', CA: '+STATUS_META[c.docsCa].label+', App form: '+STATUS_META[c.docsAppForm].label+', SoA: '+STATUS_META[c.docsSoa].label);
+      lines.push('  ISIN: '+STATUS_META[c.isinStatus].label+(c.isinCode?' ('+c.isinCode+')':''));
+      lines.push('  Depositories — CDSL: '+STATUS_META[c.cdsl].label+', NSDL: '+STATUS_META[c.nsdl].label);
+      lines.push('  Leegality: '+STATUS_META[c.leegality].label+' | Stamp duty: '+STATUS_META[c.stampDuty].label+(c.stampDutyNote?' ('+c.stampDutyNote+')':''));
+      if(c.updateCadence) lines.push('  Client updates: '+c.updateCadence+(c.lastUpdateSent?', last sent '+fmtDate(c.lastUpdateSent):''));
+      if(c.handholding) lines.push('  Handholding: '+c.handholding);
+      if(c.schemeNuances) lines.push('  Scheme nuances: '+c.schemeNuances);
+      if(c.openIssues) lines.push('  Open issues: '+c.openIssues);
+      if(c.nextMilestone) lines.push('  Next milestone: '+c.nextMilestone+(c.nextMilestoneOwner?' (owner: '+c.nextMilestoneOwner+')':''));
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  document.getElementById('btn-copy-report').addEventListener('click', function(){
+    var text = reportAsText();
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ showToast('Copied to clipboard'); }).catch(function(){ showToast('Copy failed — select manually', true); }); }
+    else { showToast('Copy not supported in this browser', true); }
+  });
+  document.getElementById('btn-publish').addEventListener('click', function(){
+    postViaIframe({ action:'captureSnapshot', sessionToken: session.token });
+    showToast('Capturing snapshot…');
+    setTimeout(function(){ loadHistory().then(function(){
+      var stamp = document.getElementById('report-stamp');
+      if(historyData && historyData.headers && historyData.headers.length>4){
+        var lastDate = historyData.headers[historyData.headers.length-1];
+        stamp.textContent = 'Captured '+lastDate; stamp.classList.remove('hidden');
+        document.getElementById('draft-note-text').textContent = 'Snapshot captured for '+lastDate+'. See it in the History tab.';
+        showToast('Snapshot captured for '+lastDate);
+      }
+    }); }, 1200);
+  });
+
+  // ====================== HISTORY TAB ======================
+  function loadHistory(){
+    return jsonp({ action:'getHistory', sessionToken: session.token }).then(function(res){
+      if(res && res.error){ handleApiError(res); return; }
+      historyData = res; renderHistory();
+    }).catch(function(){ showToast('Could not load history', true); });
+  }
+  function renderHistory(){
+    var wrap = document.getElementById('history-wrap');
+    if(!historyData || !historyData.headers || historyData.headers.length < 5 || !historyData.rows || !historyData.rows.length){
+      wrap.innerHTML = ''; document.getElementById('history-empty').classList.remove('hidden'); return;
+    }
+    document.getElementById('history-empty').classList.add('hidden');
+    var headers = historyData.headers; var dateHeaders = headers.slice(4);
+    var rows = historyData.rows.slice().sort(function(a,b){ if(a[1]<b[1]) return -1; if(a[1]>b[1]) return 1; return String(a[3]).localeCompare(String(b[3])); });
+    var html = '<div class="hist-scroll"><table class="hist-table"><thead><tr>'+
+      '<th class="sticky-col col-client">Client</th><th class="sticky-col col-field">Field</th>'+
+      dateHeaders.map(function(d){ return '<th>'+esc(d)+'</th>'; }).join('')+
+      '</tr></thead><tbody>'+
+      rows.map(function(r){
+        return '<tr><td class="sticky-col col-client">'+esc(r[1])+'</td><td class="sticky-col col-field">'+esc(r[3])+'</td>'+
+          dateHeaders.map(function(d,i){ var v = r[4+i]; var meta = STATUS_META[v]; return '<td>'+(meta?('<span class="status-chip '+meta.cls+' chip">'+meta.label+'</span>'):esc(v))+'</td>'; }).join('')+
+        '</tr>';
+      }).join('')+
+      '</tbody></table></div>';
+    wrap.innerHTML = html;
+  }
+
+  // ====================== ADMIN TAB ======================
+  function loadUsers(){
+    return jsonp({ action:'getUsers', sessionToken: session.token }).then(function(res){
+      if(res && res.error){ handleApiError(res); return; }
+      usersData = res.users || []; renderUsers();
+    }).catch(function(){ showToast('Could not load users', true); });
+  }
+  function renderUsers(){
+    var body = document.getElementById('user-table-body');
+    body.innerHTML = (usersData||[]).map(function(u){
+      var access = String(u.fieldAccess||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+      return '<tr data-email="'+esc(u.email)+'">'+
+        '<td><b>'+esc(u.name||u.email)+'</b><br><span class="mono" style="font-size:11px;color:var(--muted);">'+esc(u.email)+'</span></td>'+
+        '<td>'+(u.role==='admin'?'Admin':'User')+'</td>'+
+        '<td><div class="access-tags">'+(u.role==='admin'?'<span class="access-tag">All sections</span>':(access.length?access.map(function(a){return '<span class="access-tag">'+esc(SECTION_LABELS[a]||a)+'</span>';}).join(''):'<span style="color:var(--muted);font-size:12px;">None</span>'))+'</div></td>'+
+        '<td>'+(String(u.active).toLowerCase()==='no' ? '<span style="color:var(--muted);">Inactive</span>' : '<span style="color:var(--green-dark);">Active</span>')+'</td>'+
+        '<td><div class="row-actions">'+
+          '<button data-act="edit">Edit access</button>'+
+          '<button data-act="reset">Reset password</button>'+
+          '<button data-act="toggle">'+(String(u.active).toLowerCase()==='no'?'Reactivate':'Deactivate')+'</button>'+
+          '<button data-act="delete" class="danger">Delete</button>'+
+        '</div></td>'+
+      '</tr>';
+    }).join('');
+  }
+
+  document.getElementById('user-table-body').addEventListener('click', function(e){
+    var btn = e.target.closest('button'); if(!btn) return;
+    var tr = e.target.closest('tr'); var email = tr.dataset.email;
+    var u = (usersData||[]).find(function(x){return x.email===email;});
+    if(!u) return;
+    var act = btn.dataset.act;
+    if(act === 'delete'){
+      if(!confirm('Delete '+email+'? They will lose access immediately.')) return;
+      postViaIframe({ action:'deleteUser', sessionToken: session.token, email:email });
+      usersData = usersData.filter(function(x){return x.email!==email;}); renderUsers();
+      showToast('User deleted');
+    } else if(act === 'toggle'){
+      var newActive = String(u.active).toLowerCase()==='no' ? 'yes' : 'no';
+      postViaIframe({ action:'updateUserAccess', sessionToken: session.token, email:email, active:newActive });
+      u.active = newActive; renderUsers();
+      showToast(newActive==='yes' ? 'User reactivated' : 'User deactivated');
+    } else if(act === 'reset'){
+      var pw = prompt('New password for '+email+':'); if(!pw) return;
+      postViaIframe({ action:'setPassword', sessionToken: session.token, email:email, newPassword:pw });
+      showToast('Password updated');
+    } else if(act === 'edit'){
+      var currentAccess = String(u.fieldAccess||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+      var newRole = confirm('Make this user an ADMIN?\n(Cancel keeps them as a regular user with section-based access.)') ? 'admin' : 'user';
+      var newAccess = currentAccess;
+      if(newRole === 'user'){
+        var picked = prompt('Sections this user can edit, comma-separated from:\n'+SECTIONS.join(', ')+'\n\nCurrent: '+currentAccess.join(', '), currentAccess.join(','));
+        if(picked === null) return;
+        newAccess = picked.split(',').map(function(s){return s.trim();}).filter(function(s){return SECTIONS.indexOf(s)>-1;});
+      }
+      postViaIframe({ action:'updateUserAccess', sessionToken: session.token, email:email, role:newRole, fieldAccess:newAccess.join(',') });
+      u.role = newRole; u.fieldAccess = newAccess.join(','); renderUsers();
+      showToast('Access updated');
+    }
+  });
+
+  // build the add-user section checkboxes once
+  (function initAccessCheckboxes(){
+    var wrap = document.getElementById('nu-access');
+    wrap.innerHTML = SECTIONS.map(function(s){ return '<label><input type="checkbox" value="'+s+'" /> '+esc(SECTION_LABELS[s])+'</label>'; }).join('');
+  })();
+
+  document.getElementById('add-user-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = document.getElementById('nu-email').value.trim().toLowerCase();
+    if(email.indexOf(REQUIRED_DOMAIN) === -1){ showToast('Email must end with '+REQUIRED_DOMAIN, true); return; }
+    var name = document.getElementById('nu-name').value.trim();
+    var role = document.getElementById('nu-role').value;
+    var password = document.getElementById('nu-password').value;
+    var access = Array.prototype.slice.call(document.querySelectorAll('#nu-access input:checked')).map(function(cb){return cb.value;});
+    postViaIframe({ action:'createUser', sessionToken: session.token, email:email, name:name, role:role, password:password, fieldAccess:access.join(',') });
+    showToast('Adding user…');
+    e.target.reset();
+    document.querySelectorAll('#nu-access input').forEach(function(cb){cb.checked=false;});
+    setTimeout(loadUsers, 900);
+  });
+
+  // ====================== TABS ======================
+  function switchTab(tab){
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===tab); });
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    document.getElementById('view-'+tab).classList.add('active');
+    if(tab==='report') renderReport();
+    if(tab==='history') loadHistory();
+    if(tab==='admin') loadUsers();
+  }
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var btn = e.target.closest('.tab-btn'); if(!btn || btn.classList.contains('hidden')) return;
+    switchTab(btn.dataset.tab);
+  });
+
+  // ====================== INIT ======================
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('PASTE_YOUR') === 0){
+    document.getElementById('config-warning').classList.remove('hidden');
+  }
+
+})();
+</script>
+</body>
+</html>
