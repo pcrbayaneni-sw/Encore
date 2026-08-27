@@ -122,7 +122,7 @@
 
   /* ISIN table */
   .isin-table{ border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
-  .isin-row{ display:grid; grid-template-columns:1.1fr 1.3fr 1.1fr 0.9fr 1.3fr 30px; gap:8px; padding:8px 10px; align-items:center; border-bottom:1px solid var(--line-soft); }
+  .isin-row{ display:grid; grid-template-columns:1.1fr 1.2fr 1fr 0.7fr 0.7fr 1.2fr 30px; gap:8px; padding:8px 10px; align-items:center; border-bottom:1px solid var(--line-soft); }
   .isin-row:last-child{ border-bottom:none; }
   .isin-row-head{ background:var(--line-soft); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
   .isin-row input[type="text"]{ font-family:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:100%; }
@@ -390,15 +390,17 @@
 </div>
 
 <div id="modal-overlay" class="modal-overlay hidden"><div class="modal-box" id="modal-box"></div></div>
+<input type="file" id="isin-upload-input" accept=".xlsx,.xls" class="hidden" />
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
   "use strict";
 
   // ====================== CONFIG ======================
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyFIUE2HdKc3io1odoxVgw6NuTKfeN8SBGF85CSLsLYMrmalBXLu11ljduXS9LYJzdn4g/exec';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkmAZItTf6pkSDyY9FAR21hv-KaQOBq324YYZYDO1O6jGSUX4WWHVzYIs58vRANwzJaQ/exec';
   var REQUIRED_DOMAIN = '@validusfintech.com';
   var PASSWORD_HINT = 'At least 10 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.';
   var LOGO_MARK_ASPECT = 965 / 379;
@@ -447,7 +449,116 @@
     if(Array.isArray(raw)) return raw;
     try{ var arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch(e){ return []; }
   }
-  function emptyIsinRecord(){ return { isin:'', fund:'', scheme:'', 'class':'', depositories:[] }; }
+  function emptyIsinRecord(){ return { isin:'', fund:'', scheme:'', 'class':'', series:'', depositories:[] }; }
+
+  // ---- xlsx bulk upload: flexible header matching (ignores spacing/punctuation/case) ----
+  var ISIN_FIELD_ALIASES = {
+    isin: ['isin','isincode'],
+    fund: ['fund','trust','fundtrust'],
+    scheme: ['scheme','schemename'],
+    'class': ['class','classname'],
+    series: ['series'],
+    depositories: ['depository','depositories','depositary','depositaries']
+  };
+  function normHeader(h){ return String(h==null?'':h).toLowerCase().replace(/[^a-z]/g,''); }
+  function mapRowToIsinRecord(row){
+    var normalizedRow = {};
+    Object.keys(row||{}).forEach(function(k){ normalizedRow[normHeader(k)] = row[k]; });
+    function pick(field){
+      var aliases = ISIN_FIELD_ALIASES[field];
+      for(var i=0;i<aliases.length;i++){
+        if(normalizedRow.hasOwnProperty(aliases[i]) && String(normalizedRow[aliases[i]]).trim() !== ''){
+          return String(normalizedRow[aliases[i]]).trim();
+        }
+      }
+      return '';
+    }
+    var isin = pick('isin');
+    if(!isin) return null;
+    var depRaw = pick('depositories');
+    var deps = [];
+    if(/cdsl/i.test(depRaw)) deps.push('CDSL');
+    if(/nsdl/i.test(depRaw)) deps.push('NSDL');
+    return { isin: isin, fund: pick('fund'), scheme: pick('scheme'), 'class': pick('class'), series: pick('series'), depositories: deps };
+  }
+  // Pre-built template (styled header row, example row, and a "Read me" sheet with
+  // column notes) — embedded as base64 so the download works even if the XLSX CDN
+  // library fails to load; that library is still used for parsing uploads.
+  var ISIN_TEMPLATE_B64 = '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';
+  function base64ToUint8Array(b64){
+    var binary = atob(b64);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i=0;i<len;i++){ bytes[i] = binary.charCodeAt(i); }
+    return bytes;
+  }
+  function downloadIsinTemplate(){
+    try{
+      var bytes = base64ToUint8Array(ISIN_TEMPLATE_B64);
+      var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'eNCORe-ISIN-upload-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){
+        if(a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    } catch(err){
+      showToast('Could not download the template', true);
+    }
+  }
+  var pendingIsinUploadClientId = null;
+  function handleIsinFileUpload(cardEl, clientId, file){
+    if(!window.XLSX){ showToast('Excel library failed to load — check your connection', true); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var data = new Uint8Array(e.target.result);
+        var wb = XLSX.read(data, {type:'array'});
+        var sheet = wb.Sheets[wb.SheetNames[0]];
+        var rows = XLSX.utils.sheet_to_json(sheet, {defval:''});
+        var c = appState.clients.find(function(x){return x.clientId===clientId;});
+        if(!c) return;
+        var existing = parseIsinRecords(c.isinRecords);
+        var existingCodes = {}; existing.forEach(function(r){ if(r.isin) existingCodes[String(r.isin).trim().toUpperCase()] = true; });
+        var added = 0, skippedDup = 0, skippedInvalid = 0;
+        rows.forEach(function(row){
+          var rec = mapRowToIsinRecord(row);
+          if(!rec){ skippedInvalid++; return; }
+          var key = rec.isin.trim().toUpperCase();
+          if(existingCodes[key]){ skippedDup++; return; }
+          existingCodes[key] = true;
+          existing.push(rec);
+          added++;
+        });
+        if(added === 0){ showToast('No new ISINs found in that file'+(skippedDup?' ('+skippedDup+' duplicate'+(skippedDup===1?'':'s')+' skipped)':''), true); return; }
+        c.isinRecords = JSON.stringify(existing);
+        postViaIframe({ action:'updateField', sessionToken: session.token, clientId:clientId, fieldKey:'isinRecords', value: c.isinRecords });
+        var body = cardEl.querySelector('.isin-rows');
+        body.innerHTML = existing.map(function(r,i){ return renderIsinRow(r,i,true); }).join('');
+        updateCardChrome(clientId);
+        var msg = 'Added '+added+' ISIN'+(added===1?'':'s');
+        if(skippedDup) msg += ', skipped '+skippedDup+' duplicate'+(skippedDup===1?'':'s');
+        if(skippedInvalid) msg += ', skipped '+skippedInvalid+' row'+(skippedInvalid===1?'':'s')+' without an ISIN code';
+        showToast(msg);
+      } catch(err){
+        showToast("Could not read that file \u2014 make sure it's a valid .xlsx export", true);
+      }
+    };
+    reader.onerror = function(){ showToast('Could not read that file', true); };
+    reader.readAsArrayBuffer(file);
+  }
+  document.getElementById('isin-upload-input').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file || !pendingIsinUploadClientId) return;
+    var cardEl = document.querySelector('details.client-card[data-client-id="'+CSS.escape(pendingIsinUploadClientId)+'"]');
+    if(cardEl) handleIsinFileUpload(cardEl, pendingIsinUploadClientId, file);
+    pendingIsinUploadClientId = null;
+  });
   function hasAnyIsin(c){
     return parseIsinRecords(c.isinRecords).some(function(r){ return r.isin && String(r.isin).trim(); });
   }
@@ -760,6 +871,7 @@
       '<input type="text" data-isin-field="fund" placeholder="Fund / trust" value="'+esc(r.fund)+'" '+dis+' />'+
       '<input type="text" data-isin-field="scheme" placeholder="Scheme" value="'+esc(r.scheme)+'" '+dis+' />'+
       '<input type="text" data-isin-field="class" placeholder="Class" value="'+esc(r['class'])+'" '+dis+' />'+
+      '<input type="text" data-isin-field="series" placeholder="Series" value="'+esc(r.series)+'" '+dis+' />'+
       '<span class="isin-dep-group">'+
         '<label><input type="checkbox" data-isin-dep="CDSL" '+(deps.indexOf('CDSL')>-1?'checked':'')+' '+dis+' /> CDSL</label>'+
         '<label><input type="checkbox" data-isin-dep="NSDL" '+(deps.indexOf('NSDL')>-1?'checked':'')+' '+dis+' /> NSDL</label>'+
@@ -772,10 +884,14 @@
     var records = parseIsinRecords(c.isinRecords);
     return '<div class="section"><h4>ISIN details <span style="font-weight:400;color:var(--muted);">— one row per ISIN, an AIF can have several</span></h4>'+
       '<div class="isin-table">'+
-        '<div class="isin-row isin-row-head"><span>ISIN</span><span>Fund / trust</span><span>Scheme</span><span>Class</span><span>Depositories</span><span></span></div>'+
+        '<div class="isin-row isin-row-head"><span>ISIN</span><span>Fund / trust</span><span>Scheme</span><span>Class</span><span>Series</span><span>Depositories</span><span></span></div>'+
         '<div class="isin-rows">'+(records.length ? records.map(function(r,i){return renderIsinRow(r,i,editable);}).join('') : '<div class="isin-empty">No ISINs added yet.</div>')+'</div>'+
       '</div>'+
-      (editable ? '<button type="button" class="btn" data-action="add-isin-row" style="margin-top:10px;">+ Add ISIN</button>' : '')+
+      (editable ? '<div class="btn-row" style="margin-top:10px;">'+
+        '<button type="button" class="btn" data-action="add-isin-row">+ Add ISIN</button>'+
+        '<button type="button" class="btn" data-action="upload-isin-xlsx">Upload ISINs (.xlsx)</button>'+
+        '<button type="button" class="btn" data-action="download-isin-template">Download template</button>'+
+      '</div>' : '')+
     '</div>';
   }
 
@@ -958,6 +1074,14 @@
       var body2 = cardEl.querySelector('.isin-rows');
       body2.innerHTML = records2.length ? records2.map(function(r,i){ return renderIsinRow(r,i,true); }).join('') : '<div class="isin-empty">No ISINs added yet.</div>';
       updateCardChrome(id);
+    } else if(action === 'upload-isin-xlsx'){
+      e.preventDefault();
+      if(!canEdit('isinRecords')) return;
+      pendingIsinUploadClientId = id;
+      document.getElementById('isin-upload-input').click();
+    } else if(action === 'download-isin-template'){
+      e.preventDefault();
+      downloadIsinTemplate();
     }
   });
   document.getElementById('btn-add-client').addEventListener('click', addClient);
@@ -972,7 +1096,7 @@
     if(!records.length) return '<span style="color:var(--muted);">None captured yet</span>';
     return records.map(function(r){
       var deps = (r.depositories||[]).join(', ') || '—';
-      return '<div style="margin-bottom:4px;"><b>'+esc(r.isin||'—')+'</b> — '+esc(r.fund||'—')+' / '+esc(r.scheme||'—')+' / '+esc(r['class']||'—')+' · '+esc(deps)+'</div>';
+      return '<div style="margin-bottom:4px;"><b>'+esc(r.isin||'—')+'</b> — '+esc(r.fund||'—')+' / '+esc(r.scheme||'—')+' / '+esc(r['class']||'—')+(r.series?' / '+esc(r.series):'')+' · '+esc(deps)+'</div>';
     }).join('');
   }
 
@@ -1130,7 +1254,7 @@
       bodyLine('Investor onboarding', (INVESTOR_MODE_LABEL[c.investorMode]||'\u2014')+', '+(c.investorsOnboarded||0)+' onboarded'+(c.investorsTarget?' of '+c.investorsTarget+' target':''));
       bodyLine('Documents', 'PPM '+statusLabel(c.docsPpm)+' \u00b7 CA '+statusLabel(c.docsCa)+' \u00b7 App form '+statusLabel(c.docsAppForm)+' \u00b7 SoA '+statusLabel(c.docsSoa));
       var isinRecs = parseIsinRecords(c.isinRecords);
-      bodyLine('ISIN details', isinRecs.length ? isinRecs.map(function(r){ return (r.isin||'\u2014')+' \u2014 '+(r.fund||'\u2014')+' / '+(r.scheme||'\u2014')+' / '+(r['class']||'\u2014')+' \u00b7 '+((r.depositories||[]).join(', ')||'\u2014'); }).join('; ') : 'None captured yet');
+      bodyLine('ISIN details', isinRecs.length ? isinRecs.map(function(r){ return (r.isin||'\u2014')+' \u2014 '+(r.fund||'\u2014')+' / '+(r.scheme||'\u2014')+' / '+(r['class']||'\u2014')+(r.series?' / '+r.series:'')+' \u00b7 '+((r.depositories||[]).join(', ')||'\u2014'); }).join('; ') : 'None captured yet');
       bodyLine('Other infra', 'Custodian '+statusLabel(c.custodian)+' \u00b7 Bank mapping '+statusLabel(c.bankMapping)+' \u00b7 Fee setup '+statusLabel(c.feeSetup));
       bodyLine('Leegality / Stamp duty', 'Leegality '+statusLabel(c.leegality)+' \u00b7 Stamp duty '+statusLabel(c.stampDuty)+(c.stampDutyNote?' ('+c.stampDutyNote+')':''));
       bodyLine('Client updates', (c.updateCadence||'\u2014')+(c.lastUpdateSent?', last sent '+fmtDate(c.lastUpdateSent):''));
