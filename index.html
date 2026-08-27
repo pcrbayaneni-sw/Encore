@@ -29,7 +29,7 @@
   .wm-ncor{ color:#fff; }
   .wm-light .wm-e{ color:var(--brand); } .wm-light .wm-ncor{ color:var(--ink); }
 
-  /* ---------- Login ---------- */
+  /* ---------- Login / auth screens ---------- */
   .auth-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg, var(--ink) 0%, #16293a 55%, var(--brand-dark) 100%); padding:24px; }
   .login-card{ background:#fff; border-radius:14px; padding:36px 36px 30px; width:100%; max-width:380px; box-shadow:0 20px 60px rgba(8,14,24,.35); }
   .login-logo{ display:block; margin:0 auto 16px; max-width:160px; height:auto; }
@@ -120,6 +120,20 @@
   .empty-state{ text-align:center; padding:60px 20px; color:var(--muted); border:1px dashed var(--line); border-radius:12px; background:#fff; }
   .empty-state h3{ color:var(--text); font-family:'Source Serif 4',serif; font-weight:600; margin-bottom:6px; }
 
+  /* ISIN table */
+  .isin-table{ border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  .isin-row{ display:grid; grid-template-columns:1.1fr 1.3fr 1.1fr 0.9fr 1.3fr 30px; gap:8px; padding:8px 10px; align-items:center; border-bottom:1px solid var(--line-soft); }
+  .isin-row:last-child{ border-bottom:none; }
+  .isin-row-head{ background:var(--line-soft); font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
+  .isin-row input[type="text"]{ font-family:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:100%; }
+  .isin-row input[type="text"]:disabled{ background:var(--line-soft); color:var(--muted); }
+  .isin-dep-group{ display:flex; gap:10px; font-size:12.5px; flex-wrap:wrap; }
+  .isin-dep-group label{ display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  .isin-row-remove{ background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:14px; padding:4px; }
+  .isin-row-remove:hover{ color:var(--red); }
+  .isin-empty{ padding:14px; text-align:center; color:var(--muted); font-size:12.5px; }
+  @media (max-width:760px){ .isin-row{ grid-template-columns:1fr; } .isin-row-head{ display:none; } }
+
   /* report */
   .report-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:18px; }
   .report-head h2{ font-family:'Source Serif 4', serif; font-size:26px; margin:0 0 4px; }
@@ -162,9 +176,10 @@
   .admin-form h3{ font-family:'Source Serif 4', serif; font-size:16px; margin:0 0 12px; }
   .admin-form .field{ margin-bottom:12px; }
   .form-note{ font-size:11.5px; color:var(--slate); background:var(--line-soft); padding:9px 11px; border-radius:8px; margin-bottom:14px; line-height:1.5; }
+  .credentials-box{ font-size:12.5px; color:var(--green-dark); background:var(--green-soft); padding:12px 13px; border-radius:8px; margin-top:14px; line-height:1.6; }
+  .credentials-box .cb-title{ font-weight:600; margin-bottom:4px; }
   .checkbox-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
   .checkbox-grid label{ display:flex; align-items:center; gap:7px; font-size:13px; font-weight:400; color:var(--text); }
-  .checkbox-grid input:disabled + span, .checkbox-grid label:has(input:disabled){ color:var(--muted); }
   .row-actions{ display:flex; gap:8px; flex-wrap:wrap; }
   .row-actions button{ font-size:11.5px; padding:4px 8px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
   .row-actions button:hover{ border-color:var(--slate); }
@@ -224,26 +239,24 @@
       <div class="login-field">
         <label>Email</label>
         <input type="email" id="fp-email" placeholder="you@validusfintech.com" />
-        <div class="login-hint">We'll email a 6-digit code to this address.</div>
+        <div class="login-hint">Must be a @validusfintech.com address.</div>
       </div>
-      <button type="button" class="login-btn" id="fp-send-code">Send reset code</button>
-
-      <div id="fp-step-reset" class="hidden" style="margin-top:16px;">
-        <div class="login-field">
-          <label>Code</label>
-          <input type="text" id="fp-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+      <div class="login-field">
+        <label>New password</label>
+        <div class="pw-wrap">
+          <input type="password" id="fp-newpass" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" data-toggle-for="fp-newpass">Show</button>
         </div>
-        <div class="login-field">
-          <label>New password</label>
-          <div class="pw-wrap">
-            <input type="password" id="fp-newpass" />
-            <button type="button" class="pw-toggle" data-toggle-for="fp-newpass">Show</button>
-          </div>
-          <div class="pw-hint">At least 10 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.</div>
-        </div>
-        <button type="button" class="login-btn" id="fp-reset-submit">Reset password</button>
       </div>
-
+      <div class="login-field">
+        <label>Confirm new password</label>
+        <div class="pw-wrap">
+          <input type="password" id="fp-newpass2" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" data-toggle-for="fp-newpass2">Show</button>
+        </div>
+        <div class="pw-hint">At least 10 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.</div>
+      </div>
+      <button type="button" class="login-btn" id="fp-reset-submit">Reset password</button>
       <button type="button" class="link-btn" id="fp-back">Back to sign in</button>
     </div>
   </div>
@@ -345,7 +358,7 @@
         </div>
         <div class="admin-form">
           <h3 id="user-form-title">Add / Modify user</h3>
-          <div class="form-note" id="add-user-password-hint">New users are created with the standard starter password. You'll see it after adding them — share it with the user; they can set their own via "Forgot password" on the login screen.</div>
+          <div class="form-note" id="add-user-password-hint">New users are created with the standard starter password. Once you add them, their email and password will be shown below this form so you can share them directly.</div>
           <form id="add-user-form">
             <div class="field"><label>Email</label><input type="email" id="nu-email" placeholder="name@validusfintech.com" required /></div>
             <div class="field"><label>Name</label><input type="text" id="nu-name" required /></div>
@@ -361,6 +374,15 @@
               <button type="button" class="btn hidden" id="user-form-cancel">Cancel</button>
             </div>
           </form>
+          <div id="new-user-credentials" class="credentials-box hidden">
+            <div class="cb-title">New user created — share these with them</div>
+            <div>Email: <span class="mono" id="nuc-email"></span></div>
+            <div>Starter password: <span class="mono" id="nuc-password"></span></div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn" id="nuc-copy" style="font-size:12px;padding:5px 10px;">Copy both</button>
+              <button type="button" class="btn" id="nuc-dismiss" style="font-size:12px;padding:5px 10px;">Dismiss</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -376,26 +398,27 @@
   "use strict";
 
   // ====================== CONFIG ======================
-  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxx5yKY1zx6nOOz0Kd2HgF44cQnhI2B7Ye6x0AqHweOWg9oJwrNpJqY_2SJCoCO9ngmdQ/exec';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyFIUE2HdKc3io1odoxVgw6NuTKfeN8SBGF85CSLsLYMrmalBXLu11ljduXS9LYJzdn4g/exec';
   var REQUIRED_DOMAIN = '@validusfintech.com';
   var PASSWORD_HINT = 'At least 10 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.';
   var LOGO_MARK_ASPECT = 965 / 379;
 
   // ====================== SHARED CONSTANTS (mirror backend) ======================
-  var SECTIONS = ['overview','investors','docs','infra','engagement','notes'];
-  var SECTION_LABELS = { overview:'Overview', investors:'Investor onboarding', docs:'Documents', infra:'Regulatory & infrastructure', engagement:'Client engagement', notes:'Notes & next steps' };
+  var SECTIONS = ['overview','investors','docs','isin','infra','engagement','notes'];
+  var SECTION_LABELS = { overview:'Overview', investors:'Investor onboarding', docs:'Documents', isin:'ISIN details', infra:'Regulatory & infrastructure', engagement:'Client engagement', notes:'Notes & next steps' };
   var FIELD_TO_SECTION = {
     name:'overview', schemeType:'overview', owner:'overview', startDate:'overview', targetGoLive:'overview', flagStatus:'overview', flagNote:'overview',
     investorMode:'investors', investorsOnboarded:'investors', investorsTarget:'investors',
     docsPpm:'docs', docsCa:'docs', docsAppForm:'docs', docsSoa:'docs',
-    isinStatus:'infra', isinCode:'infra', cdsl:'infra', nsdl:'infra', custodian:'infra', bankMapping:'infra', feeSetup:'infra', leegality:'infra', leegalityNote:'infra', stampDuty:'infra', stampDutyNote:'infra',
+    isinRecords:'isin',
+    custodian:'infra', bankMapping:'infra', feeSetup:'infra', leegality:'infra', leegalityNote:'infra', stampDuty:'infra', stampDutyNote:'infra',
     updateCadence:'engagement', lastUpdateSent:'engagement', handholding:'engagement', schemeNuances:'engagement',
     openIssues:'notes', nextMilestone:'notes', nextMilestoneOwner:'notes', strategicNotes:'notes'
   };
   var STATUS_META = { pending:{label:'Pending',cls:'st-pending'}, inprogress:{label:'In progress',cls:'st-inprogress'}, ready:{label:'Ready',cls:'st-ready'}, na:{label:'N/A',cls:'st-na'} };
   var FLAG_META = { green:{label:'Green',sub:'On track',color:'var(--green)',css:'flag-green'}, amber:{label:'Amber',sub:'Some friction',color:'var(--amber)',css:'flag-amber'}, red:{label:'Red',sub:'At risk',color:'var(--red)',css:'flag-red'} };
   var INVESTOR_MODE_LABEL = { with:'With investment', without:'Without investment', mixed:'Mixed' };
-  var STATUS_DEFAULT_FIELDS = ['docsPpm','docsCa','docsAppForm','docsSoa','isinStatus','cdsl','nsdl','custodian','bankMapping','feeSetup','leegality','stampDuty'];
+  var STATUS_DEFAULT_FIELDS = ['docsPpm','docsCa','docsAppForm','docsSoa','custodian','bankMapping','feeSetup','leegality','stampDuty'];
 
   // ====================== STATE ======================
   var session = null; // { token, role, name, email, fieldAccess }
@@ -419,6 +442,16 @@
   function statusLabel(v){ return (STATUS_META[v]||STATUS_META.pending).label; }
   function isPasswordValid(pw){ return !!pw && pw.length>=10 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw); }
 
+  function parseIsinRecords(raw){
+    if(!raw) return [];
+    if(Array.isArray(raw)) return raw;
+    try{ var arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch(e){ return []; }
+  }
+  function emptyIsinRecord(){ return { isin:'', fund:'', scheme:'', 'class':'', depositories:[] }; }
+  function hasAnyIsin(c){
+    return parseIsinRecords(c.isinRecords).some(function(r){ return r.isin && String(r.isin).trim(); });
+  }
+
   var toastTimer = null;
   function showToast(msg, isErr){
     var t = document.getElementById('toast'); t.textContent = msg; t.className = isErr ? 'show err' : 'show';
@@ -435,6 +468,7 @@
   function completionPct(c){
     var total=0, ready=0;
     STATUS_DEFAULT_FIELDS.forEach(function(f){ var v=c[f]; if(v==='na') return; total++; if(v==='ready') ready++; });
+    total++; if(hasAnyIsin(c)) ready++;
     return total ? Math.round((ready/total)*100) : 0;
   }
   function flagRank(c){ return c.flagStatus==='red'?0 : c.flagStatus==='amber'?1 : 2; }
@@ -622,34 +656,20 @@
   });
   document.getElementById('fp-back').addEventListener('click', function(){
     document.getElementById('forgot-panel').classList.add('hidden');
-    document.getElementById('fp-step-reset').classList.add('hidden');
-    document.getElementById('fp-code').value=''; document.getElementById('fp-newpass').value='';
+    document.getElementById('fp-newpass').value=''; document.getElementById('fp-newpass2').value='';
     document.getElementById('login-form').classList.remove('hidden');
     document.getElementById('btn-forgot').classList.remove('hidden');
     showLoginError('');
   });
-  document.getElementById('fp-send-code').addEventListener('click', function(){
-    var email = document.getElementById('fp-email').value.trim().toLowerCase();
-    if(email.indexOf(REQUIRED_DOMAIN)===-1){ showLoginError('Use your @validusfintech.com email address.'); return; }
-    var btn = this; btn.disabled=true; btn.textContent='Sending…';
-    showLoginError('');
-    runOp({ action:'forgotPasswordRequest', email:email }).then(function(res){
-      btn.disabled=false; btn.textContent='Send reset code';
-      if(res && res.success){
-        document.getElementById('fp-step-reset').classList.remove('hidden');
-        showToast(res.message || 'Code sent');
-      } else {
-        showLoginError((res&&res.message) || 'Could not send code.');
-      }
-    });
-  });
   document.getElementById('fp-reset-submit').addEventListener('click', function(){
     var email = document.getElementById('fp-email').value.trim().toLowerCase();
-    var code = document.getElementById('fp-code').value.trim();
     var pw = document.getElementById('fp-newpass').value;
+    var pw2 = document.getElementById('fp-newpass2').value;
+    if(email.indexOf(REQUIRED_DOMAIN)===-1){ showLoginError('Use your @validusfintech.com email address.'); return; }
+    if(pw !== pw2){ showLoginError('Those two passwords do not match.'); return; }
     if(!isPasswordValid(pw)){ showLoginError(PASSWORD_HINT); return; }
     var btn = this; btn.disabled=true; btn.textContent='Resetting…';
-    runOp({ action:'forgotPasswordConfirm', email:email, code:code, newPassword:pw }).then(function(res){
+    runOp({ action:'forgotPasswordReset', email:email, newPassword:pw }).then(function(res){
       btn.disabled=false; btn.textContent='Reset password';
       if(res && res.success){
         showToast(res.message || 'Password updated');
@@ -732,6 +752,33 @@
     return '<div class="field"><label>'+esc(label)+'</label><select class="status-select '+cls+'" data-field="'+name+'" data-status-select="1" '+dis+'>'+statusOptions(val)+'</select></div>';
   }
 
+  function renderIsinRow(r, idx, editable){
+    var dis = editable ? '' : 'disabled';
+    var deps = r.depositories || [];
+    return '<div class="isin-row" data-isin-idx="'+idx+'">'+
+      '<input type="text" data-isin-field="isin" placeholder="ISIN code" value="'+esc(r.isin)+'" '+dis+' />'+
+      '<input type="text" data-isin-field="fund" placeholder="Fund / trust" value="'+esc(r.fund)+'" '+dis+' />'+
+      '<input type="text" data-isin-field="scheme" placeholder="Scheme" value="'+esc(r.scheme)+'" '+dis+' />'+
+      '<input type="text" data-isin-field="class" placeholder="Class" value="'+esc(r['class'])+'" '+dis+' />'+
+      '<span class="isin-dep-group">'+
+        '<label><input type="checkbox" data-isin-dep="CDSL" '+(deps.indexOf('CDSL')>-1?'checked':'')+' '+dis+' /> CDSL</label>'+
+        '<label><input type="checkbox" data-isin-dep="NSDL" '+(deps.indexOf('NSDL')>-1?'checked':'')+' '+dis+' /> NSDL</label>'+
+      '</span>'+
+      (editable ? '<button type="button" class="isin-row-remove" data-action="remove-isin-row" title="Remove this ISIN">\u2715</button>' : '<span></span>')+
+    '</div>';
+  }
+  function renderIsinSection(c){
+    var editable = canEdit('isinRecords');
+    var records = parseIsinRecords(c.isinRecords);
+    return '<div class="section"><h4>ISIN details <span style="font-weight:400;color:var(--muted);">— one row per ISIN, an AIF can have several</span></h4>'+
+      '<div class="isin-table">'+
+        '<div class="isin-row isin-row-head"><span>ISIN</span><span>Fund / trust</span><span>Scheme</span><span>Class</span><span>Depositories</span><span></span></div>'+
+        '<div class="isin-rows">'+(records.length ? records.map(function(r,i){return renderIsinRow(r,i,editable);}).join('') : '<div class="isin-empty">No ISINs added yet.</div>')+'</div>'+
+      '</div>'+
+      (editable ? '<button type="button" class="btn" data-action="add-isin-row" style="margin-top:10px;">+ Add ISIN</button>' : '')+
+    '</div>';
+  }
+
   function renderCard(c){
     var flag = FLAG_META[c.flagStatus] || FLAG_META.green;
     var pct = completionPct(c);
@@ -765,9 +812,8 @@
           statusField('PPM','docsPpm',c.docsPpm)+ statusField('Contribution Agreement','docsCa',c.docsCa)+
           statusField('Application form','docsAppForm',c.docsAppForm)+ statusField('SoA format','docsSoa',c.docsSoa)+
         '</div></div>'+
+        renderIsinSection(c)+
         '<div class="section"><h4>Regulatory &amp; infrastructure</h4><div class="grid">'+
-          statusField('ISIN creation','isinStatus',c.isinStatus)+ field('text','ISIN code (once issued)','isinCode',c.isinCode)+
-          statusField('CDSL onboarding','cdsl',c.cdsl)+ statusField('NSDL onboarding','nsdl',c.nsdl)+
           statusField('Custodian tie-up','custodian',c.custodian)+ statusField('Bank account mapping','bankMapping',c.bankMapping)+
           statusField('Fee / billing setup','feeSetup',c.feeSetup)+ statusField('Leegality workflow','leegality',c.leegality)+
           statusField('Stamp paper / duty','stampDuty',c.stampDuty)+ field('text','Stamp duty notes','stampDutyNote',c.stampDutyNote,'state, amount, mode')+
@@ -821,7 +867,9 @@
   }
 
   function onManageChange(e){
-    var el = e.target; var fieldKey = el.dataset.field;
+    var el = e.target;
+    if(el.dataset.isinField || el.dataset.isinDep){ onIsinRowChange(e); return; }
+    var fieldKey = el.dataset.field;
     if(!fieldKey || el.disabled) return;
     var cardEl = el.closest('[data-client-id]'); if(!cardEl) return;
     var id = cardEl.dataset.clientId;
@@ -831,6 +879,30 @@
     c[fieldKey] = val;
     if(el.dataset.statusSelect){ var meta = STATUS_META[val]||STATUS_META.pending; el.className = 'status-select '+meta.cls; }
     postViaIframe({ action:'updateField', sessionToken: session.token, clientId:id, fieldKey:fieldKey, value: val });
+    showToast('Saved');
+    updateCardChrome(id);
+  }
+
+  function onIsinRowChange(e){
+    var el = e.target;
+    if(el.disabled || !canEdit('isinRecords')) return;
+    var cardEl = el.closest('[data-client-id]'); if(!cardEl) return;
+    var id = cardEl.dataset.clientId;
+    var c = appState.clients.find(function(x){ return x.clientId === id; }); if(!c) return;
+    var records = parseIsinRecords(c.isinRecords);
+    var rowEl = el.closest('[data-isin-idx]'); if(!rowEl) return;
+    var idx = parseInt(rowEl.dataset.isinIdx, 10);
+    if(!records[idx]) return;
+    if(el.dataset.isinField){
+      records[idx][el.dataset.isinField] = el.value;
+    } else if(el.dataset.isinDep){
+      var dep = el.dataset.isinDep;
+      var set = records[idx].depositories || [];
+      if(el.checked){ if(set.indexOf(dep)===-1) set.push(dep); } else { set = set.filter(function(d){return d!==dep;}); }
+      records[idx].depositories = set;
+    }
+    c.isinRecords = JSON.stringify(records);
+    postViaIframe({ action:'updateField', sessionToken: session.token, clientId:id, fieldKey:'isinRecords', value: c.isinRecords });
     showToast('Saved');
     updateCardChrome(id);
   }
@@ -855,10 +927,37 @@
 
   document.getElementById('card-list').addEventListener('change', onManageChange);
   document.getElementById('card-list').addEventListener('click', function(e){
-    if(e.target && e.target.dataset.action === 'delete-client'){
+    var actionEl = e.target.closest('[data-action]'); if(!actionEl) return;
+    var action = actionEl.dataset.action;
+    var cardEl = actionEl.closest('[data-client-id]'); if(!cardEl) return;
+    var id = cardEl.dataset.clientId;
+    var c = appState.clients.find(function(x){ return x.clientId === id; }); if(!c) return;
+
+    if(action === 'delete-client'){
       e.preventDefault();
-      var cardEl = e.target.closest('[data-client-id]');
-      if(cardEl){ var c = appState.clients.find(function(x){return x.clientId===cardEl.dataset.clientId;}); deleteClient(cardEl.dataset.clientId, c && c.name); }
+      deleteClient(id, c.name);
+    } else if(action === 'add-isin-row'){
+      e.preventDefault();
+      if(!canEdit('isinRecords')) return;
+      var records = parseIsinRecords(c.isinRecords);
+      records.push(emptyIsinRecord());
+      c.isinRecords = JSON.stringify(records);
+      postViaIframe({ action:'updateField', sessionToken: session.token, clientId:id, fieldKey:'isinRecords', value: c.isinRecords });
+      var body = cardEl.querySelector('.isin-rows');
+      body.innerHTML = records.map(function(r,i){ return renderIsinRow(r,i,true); }).join('');
+      updateCardChrome(id);
+    } else if(action === 'remove-isin-row'){
+      e.preventDefault();
+      if(!canEdit('isinRecords')) return;
+      var rowEl = actionEl.closest('[data-isin-idx]'); if(!rowEl) return;
+      var idx = parseInt(rowEl.dataset.isinIdx, 10);
+      var records2 = parseIsinRecords(c.isinRecords);
+      records2.splice(idx, 1);
+      c.isinRecords = JSON.stringify(records2);
+      postViaIframe({ action:'updateField', sessionToken: session.token, clientId:id, fieldKey:'isinRecords', value: c.isinRecords });
+      var body2 = cardEl.querySelector('.isin-rows');
+      body2.innerHTML = records2.length ? records2.map(function(r,i){ return renderIsinRow(r,i,true); }).join('') : '<div class="isin-empty">No ISINs added yet.</div>';
+      updateCardChrome(id);
     }
   });
   document.getElementById('btn-add-client').addEventListener('click', addClient);
@@ -868,6 +967,14 @@
   function kv(label,val){ return '<dl class="kv"><dt>'+esc(label)+'</dt><dd>'+esc(val||'—').replace(/\n/g,'<br>')+'</dd></dl>'; }
   function kvHtml(label,html){ return '<dl class="kv"><dt>'+esc(label)+'</dt><dd>'+html+'</dd></dl>'; }
   function chip(label, statusKey){ var meta = STATUS_META[statusKey]||STATUS_META.pending; return '<span class="status-chip '+meta.cls+' chip">'+label+': '+meta.label+'</span>'; }
+  function isinSummaryHtml(c){
+    var records = parseIsinRecords(c.isinRecords);
+    if(!records.length) return '<span style="color:var(--muted);">None captured yet</span>';
+    return records.map(function(r){
+      var deps = (r.depositories||[]).join(', ') || '—';
+      return '<div style="margin-bottom:4px;"><b>'+esc(r.isin||'—')+'</b> — '+esc(r.fund||'—')+' / '+esc(r.scheme||'—')+' / '+esc(r['class']||'—')+' · '+esc(deps)+'</div>';
+    }).join('');
+  }
 
   function renderReportBlock(c){
     var flag = FLAG_META[c.flagStatus] || FLAG_META.green;
@@ -880,8 +987,7 @@
         kv('Why this flag', c.flagNote)+
         kv('Investor onboarding', (INVESTOR_MODE_LABEL[c.investorMode]||'—')+' · '+(c.investorsOnboarded||0)+(c.investorsTarget?' of '+c.investorsTarget+' target':' onboarded'))+
         kvHtml('Documents', chip('PPM',c.docsPpm)+chip('CA',c.docsCa)+chip('App form',c.docsAppForm)+chip('SoA',c.docsSoa))+
-        kvHtml('ISIN', chip('Status',c.isinStatus)+(c.isinCode?' <span class="mono">'+esc(c.isinCode)+'</span>':''))+
-        kvHtml('Depositories', chip('CDSL',c.cdsl)+chip('NSDL',c.nsdl))+
+        kvHtml('ISIN details', isinSummaryHtml(c))+
         kvHtml('Other infra', chip('Custodian',c.custodian)+chip('Bank mapping',c.bankMapping)+chip('Fee setup',c.feeSetup))+
         kvHtml('Leegality / Stamp duty', chip('Leegality',c.leegality)+chip('Stamp duty',c.stampDuty)+(c.stampDutyNote?' — '+esc(c.stampDutyNote):''))+
         kv('Client updates', (c.updateCadence||'—')+(c.lastUpdateSent?' · last sent '+fmtDate(c.lastUpdateSent):''))+
@@ -1023,8 +1129,8 @@
       bodyLine('Why this flag', c.flagNote);
       bodyLine('Investor onboarding', (INVESTOR_MODE_LABEL[c.investorMode]||'\u2014')+', '+(c.investorsOnboarded||0)+' onboarded'+(c.investorsTarget?' of '+c.investorsTarget+' target':''));
       bodyLine('Documents', 'PPM '+statusLabel(c.docsPpm)+' \u00b7 CA '+statusLabel(c.docsCa)+' \u00b7 App form '+statusLabel(c.docsAppForm)+' \u00b7 SoA '+statusLabel(c.docsSoa));
-      bodyLine('ISIN', statusLabel(c.isinStatus) + (c.isinCode?' ('+c.isinCode+')':''));
-      bodyLine('Depositories', 'CDSL '+statusLabel(c.cdsl)+' \u00b7 NSDL '+statusLabel(c.nsdl));
+      var isinRecs = parseIsinRecords(c.isinRecords);
+      bodyLine('ISIN details', isinRecs.length ? isinRecs.map(function(r){ return (r.isin||'\u2014')+' \u2014 '+(r.fund||'\u2014')+' / '+(r.scheme||'\u2014')+' / '+(r['class']||'\u2014')+' \u00b7 '+((r.depositories||[]).join(', ')||'\u2014'); }).join('; ') : 'None captured yet');
       bodyLine('Other infra', 'Custodian '+statusLabel(c.custodian)+' \u00b7 Bank mapping '+statusLabel(c.bankMapping)+' \u00b7 Fee setup '+statusLabel(c.feeSetup));
       bodyLine('Leegality / Stamp duty', 'Leegality '+statusLabel(c.leegality)+' \u00b7 Stamp duty '+statusLabel(c.stampDuty)+(c.stampDutyNote?' ('+c.stampDutyNote+')':''));
       bodyLine('Client updates', (c.updateCadence||'\u2014')+(c.lastUpdateSent?', last sent '+fmtDate(c.lastUpdateSent):''));
@@ -1110,8 +1216,24 @@
   }
   document.getElementById('nu-role').addEventListener('change', toggleAccessDisabled);
 
+  function showNewUserCredentials(email, password){
+    document.getElementById('nuc-email').textContent = email;
+    document.getElementById('nuc-password').textContent = password;
+    document.getElementById('new-user-credentials').classList.remove('hidden');
+  }
+  document.getElementById('nuc-dismiss').addEventListener('click', function(){
+    document.getElementById('new-user-credentials').classList.add('hidden');
+  });
+  document.getElementById('nuc-copy').addEventListener('click', function(){
+    var text = 'Email: '+document.getElementById('nuc-email').textContent+'\nPassword: '+document.getElementById('nuc-password').textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast('Copied'); }).catch(function(){ showToast('Copy failed — select manually', true); });
+    } else { showToast('Copy not supported in this browser', true); }
+  });
+
   function populateUserForm(u){
     editingUserEmail = u.email;
+    document.getElementById('new-user-credentials').classList.add('hidden');
     document.getElementById('nu-email').value = u.email;
     document.getElementById('nu-email').disabled = true;
     document.getElementById('nu-name').value = u.name || '';
@@ -1145,11 +1267,13 @@
     var access = Array.prototype.slice.call(document.querySelectorAll('#nu-access input:checked')).map(function(cb){return cb.value;});
     var btn = document.getElementById('user-form-submit');
     btn.disabled = true;
+    var isCreate = !editingUserEmail;
     var action = editingUserEmail ? 'updateUserAccess' : 'createUser';
     runOp({ action:action, sessionToken:session.token, email:email, name:name, role:role, fieldAccess:access.join(',') }).then(function(res){
       btn.disabled = false;
       if(!res || !res.success){ showToast((res && res.message) || 'Could not save user', true); return; }
       showToast(res.message || 'Saved');
+      if(isCreate && res.email && res.password){ showNewUserCredentials(res.email, res.password); }
       resetUserForm();
       loadUsers();
     });
